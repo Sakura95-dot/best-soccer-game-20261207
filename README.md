@@ -76,9 +76,12 @@ node main.ts         # write game/, screenshots/ and dossier.json to /output (or
 The starter is a different game (Block Dodger: a paddle dodging falling blocks
 and catching coins). Nothing of its play survives here: new teams, pitch,
 rules, physics, AI, clock, sounds and screens, written fresh for this bounty.
-Only the kit's hand-in scaffolding is reused unchanged — `main.ts`, `serve.ts`,
-`vendor/makefun-game.ts` and `LICENSE` — and the file layout (fixed-step loop,
-`?shot=` staged scenes, `window.__shotReady`) follows the same proven shape.
+The kit's hand-in scaffolding is reused — `serve.ts`, `vendor/makefun-game.ts`
+and `LICENSE` unchanged, and `main.ts` carrying this entry's own header and a
+hand-in receipt step (after the dossier is written it walks the output and
+reports the game-file and screenshot counts and sizes on stderr) — and the
+file layout (fixed-step loop, `?shot=` staged scenes, `window.__shotReady`)
+follows the same proven shape.
 
 ## Verification done locally (2026-12-08)
 

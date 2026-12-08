@@ -1,12 +1,12 @@
-// A working best-game-01 entry (Node 22, standard library only): the game is this directory's
-// game/ folder, plain static files a desktop browser loads offline (game/index.html and its ES
-// modules, no library and no network request), and the program hands it in. It copies game/ and
-// screenshots/ from beside this file to /output and writes /output/dossier.json, the summary the
-// judge reads, with the vendored make.fun library. A starting point, not a winner: Block Dodger, a
-// plain 2D canvas game where a paddle dodges falling blocks and catches coins, with a title screen,
-// score, lives and levels, game over and restart, flat colours and no sound. Build your own game
-// (any genre, any library you vendor under game/, or none), put your 3 or 4 PNG or JPEG screenshots
-// in screenshots/ (the first by name is the cover) and run it.
+// Harbour Cup — Rovers vs Foxes: the hand-in program (Node 22, standard library only).
+// The game is this directory's game/ folder, plain static files a desktop browser loads
+// offline (game/index.html and its ES modules, no library and no network request), and
+// this program hands it in: it copies game/ and screenshots/ from beside this file to
+// /output and writes /output/dossier.json, the summary the judge reads, with the vendored
+// make.fun library. On top of the kit's hand-in scaffolding it adds a hand-in receipt:
+// after the dossier is written it walks the output once more and reports, on stderr, how
+// many game files and screenshots were handed in and their total size, so a local run
+// shows at a glance that the hand-in is complete. The receipt changes nothing it reports.
 //
 // Serve it locally with `node serve.ts`, then open http://localhost:8080.
 // Outside the grader's container, MAKEFUN_OUTPUT_DIR stands in for /output:
@@ -43,12 +43,46 @@ try {
     join(out, 'dossier.json'),
     buildDossier(out, caps),
   );
+  handInReceipt(out);
 } catch (err) {
   if (!(err instanceof DossierError)) throw err;
   // buildDossier stops at its first refusal; print every one, each path with the cap it is over, and exit 1. The
   // grader keeps a run's output from you, so a local run (above) is where you read this before you submit.
   console.error(refusalReport(out, 'game', caps, err));
   process.exitCode = 1;
+}
+
+// ---- the hand-in receipt: this entry's own addition to the kit's main.ts ----
+
+/**
+ * Walk a finished hand-in once and say what it holds, one line on stderr: the game files
+ * and screenshots copied to `dir`, each side's file count and total bytes. It only reads
+ * directory listings and file sizes, and it writes nothing, so the hand-in it reports is
+ * the hand-in the dossier describes. A side that cannot be read reports as unreadable
+ * instead of throwing: the dossier is already written by the time this runs.
+ */
+function handInReceipt(dir: string): void {
+  const side = (name: string): string => {
+    let files = 0;
+    let bytes = 0;
+    const walk = (path: string): void => {
+      for (const e of readdirSync(path, { withFileTypes: true })) {
+        const full = join(path, e.name);
+        if (e.isDirectory()) walk(full);
+        else if (e.isFile()) {
+          files++;
+          bytes += lstatSync(full).size;
+        }
+      }
+    };
+    try {
+      walk(join(dir, name));
+    } catch {
+      return `${name}/ unreadable`;
+    }
+    return `${name}/ ${files} files, ${bytes.toLocaleString('en-US')} bytes`;
+  };
+  console.error(`main.ts: handed in ${side('game')} and ${side('screenshots')}, plus dossier.json`);
 }
 
 // ---- dossier refusals: this block is the same in every make.fun game and app kit's main.ts ----
